@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One specific thing · Rustem Turtayev</title>
     <meta name="description" content="One thing, changing from time to time. Currently: an Ulam spiral drawn as a map of prime lands.">
+    <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
     <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffff'/%3E%3Cg fill='%23000000'%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='11' r='1.4'/%3E%3Ccircle cx='8' cy='11' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
     <style>
@@ -22,20 +23,41 @@
             font-style: normal;
             font-display: swap;
         }
+        :root {
+            color-scheme: light;
+            --bg: #fff;
+            --text: #444;
+            --text-strong: #111;
+            --text-hop: #222;
+            --hop-border: #bbb;
+            --link: #0000ee;
+            --focus: #111;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #121212;
+            --text: #b8b8b8;
+            --text-strong: #ebebeb;
+            --text-hop: #ddd;
+            --hop-border: #555;
+            --link: #7aa2ff;
+            --focus: #ebebeb;
+        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            background: #fff;
-            color: #444;
+            background: var(--bg);
+            color: var(--text);
             font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
             font-size: 14px;
             line-height: 1.7;
         }
         main { max-width: 1056px; margin: 0 auto; padding: 32px 24px 48px; }
         header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
-        a { color: #0000ee; text-decoration: underline; text-underline-offset: 3px; }
-        header > a { color: #0000ee; text-decoration: none; }
-        a:focus-visible, button:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+        a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+        header > a { color: var(--link); text-decoration: none; }
+        .theme-toggle { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
         figure { margin: 24px 0 0; }
         .spiral { position: relative; width: min(100%, 78svh, 920px); margin: 0 auto; }
         canvas {
@@ -56,8 +78,8 @@
             align-items: center;
             gap: 5px;
             padding: 0 2px;
-            border-bottom: 1px dotted #bbb;
-            color: #222;
+            border-bottom: 1px dotted var(--hop-border);
+            color: var(--text-hop);
             white-space: nowrap;
             transition: opacity 180ms ease, border-color 180ms ease;
         }
@@ -71,7 +93,7 @@
             flex: none;
         }
         .hop:hover { border-bottom-style: solid; border-bottom-color: var(--c); }
-        .hop.active { border-bottom: 1.5px solid var(--c); color: #111; }
+        .hop.active { border-bottom: 1.5px solid var(--c); color: var(--text-strong); }
         .hop.dimmed { opacity: 0.38; }
         @media (max-width: 480px) { main { padding: 24px 20px 32px; } }
     </style>
@@ -80,6 +102,7 @@
     <main>
         <header>
             <a href="./" aria-label="back to my page">&lt;--</a>
+            <button class="theme-toggle" type="button" aria-pressed="false">[dark mode]</button>
         </header>
         <figure>
             <div class="spiral">
@@ -95,11 +118,26 @@
         </figure>
     </main>
     <script>
+        const root = document.documentElement;
+        const themeToggle = document.querySelector('.theme-toggle');
         const canvas = document.getElementById('ulam');
         const ctx = canvas.getContext('2d');
         const HOPS = [2, 4, 8, 10, 16];
-        const LANDS = ['#d9383a', '#e57a25', '#18908c', '#3b5bdb', '#2b8a57'];
-        const GREY = '#c4c4c4';
+        const THEMES = {
+            light: {
+                bgRgb: '255,255,255',
+                grey: '#c4c4c4',
+                lands: ['#d9383a', '#e57a25', '#18908c', '#3b5bdb', '#2b8a57'],
+            },
+            dark: {
+                bgRgb: '18,18,18',
+                grey: '#4a4a4a',
+                lands: ['#ef5a5c', '#f2994a', '#2dc4bd', '#6e8efb', '#48b878'],
+            },
+        };
+        function currentTheme() {
+            return root.dataset.theme === 'dark' ? THEMES.dark : THEMES.light;
+        }
         const PADS = [1.65, 1.48, 1.32, 1.2, 1.15];
         const INTRO_WINDOWS = [
             [0.00, 0.09],
@@ -228,28 +266,31 @@
         function paintEdgeFade(targetCtx, w, h) {
             const fade = Math.round(Math.min(w, h) * 0.11);
             if (fade <= 0) return;
+            const { bgRgb } = currentTheme();
+            const solid = `rgba(${bgRgb},1)`;
+            const clear = `rgba(${bgRgb},0)`;
 
             let g = targetCtx.createLinearGradient(0, 0, 0, fade);
-            g.addColorStop(0, 'rgba(255,255,255,1)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
+            g.addColorStop(0, solid);
+            g.addColorStop(1, clear);
             targetCtx.fillStyle = g;
             targetCtx.fillRect(0, 0, w, fade);
 
             g = targetCtx.createLinearGradient(0, h, 0, h - fade);
-            g.addColorStop(0, 'rgba(255,255,255,1)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
+            g.addColorStop(0, solid);
+            g.addColorStop(1, clear);
             targetCtx.fillStyle = g;
             targetCtx.fillRect(0, h - fade, w, fade);
 
             g = targetCtx.createLinearGradient(0, 0, fade, 0);
-            g.addColorStop(0, 'rgba(255,255,255,1)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
+            g.addColorStop(0, solid);
+            g.addColorStop(1, clear);
             targetCtx.fillStyle = g;
             targetCtx.fillRect(0, 0, fade, h);
 
             g = targetCtx.createLinearGradient(w, 0, w - fade, 0);
-            g.addColorStop(0, 'rgba(255,255,255,1)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
+            g.addColorStop(0, solid);
+            g.addColorStop(1, clear);
             targetCtx.fillStyle = g;
             targetCtx.fillRect(w - fade, 0, fade, h);
         }
@@ -285,7 +326,7 @@
                     greyPath.rect(px - half, py - half, sz, sz);
                 }
             }
-            targetCtx.fillStyle = GREY;
+            targetCtx.fillStyle = currentTheme().grey;
             targetCtx.fill(greyPath);
             paintEdgeFade(targetCtx, w, h);
         }
@@ -295,6 +336,7 @@
             if (!w || !h) return;
             ctx.clearRect(0, 0, w, h);
 
+            const { lands } = currentTheme();
             const maxVisible = activeLand === null ? HOPS.length - 1 : activeLand;
             const s = (Math.min(w, h) / 2) / view.halfCells;
             const ox = w / 2, oy = h / 2;
@@ -305,7 +347,8 @@
             renderGreyLayer(ctx, w, h, view, maxVisible);
 
             if (s >= 4.2) {
-                const edgeAlpha = Math.min(0.28, ((s - 4.2) / 10) * 0.28);
+                const maxAlpha = root.dataset.theme === 'dark' ? 0.34 : 0.28;
+                const edgeAlpha = Math.min(maxAlpha, ((s - 4.2) / 10) * maxAlpha);
                 ctx.save();
                 ctx.globalAlpha = edgeAlpha;
                 ctx.lineWidth = Math.max(1, Math.min(2.2, s * 0.08));
@@ -323,7 +366,7 @@
                         edgePath.moveTo(ox + (p.x - view.cx) * s, oy + (p.y - view.cy) * s);
                         edgePath.lineTo(ox + (p.px - view.cx) * s, oy + (p.py - view.cy) * s);
                     }
-                    ctx.strokeStyle = LANDS[l];
+                    ctx.strokeStyle = lands[l];
                     ctx.stroke(edgePath);
                 }
                 ctx.restore();
@@ -342,7 +385,7 @@
                         path.moveTo(px + rad, py);
                         path.arc(px, py, rad, 0, 2 * Math.PI);
                     }
-                    ctx.fillStyle = LANDS[l];
+                    ctx.fillStyle = lands[l];
                     ctx.fill(path);
                 }
             } else {
@@ -358,7 +401,7 @@
                         const py = oy + (p.y - view.cy) * s;
                         path.rect(px - half, py - half, sz, sz);
                     }
-                    ctx.fillStyle = LANDS[l];
+                    ctx.fillStyle = lands[l];
                     ctx.fill(path);
                 }
             }
@@ -370,7 +413,7 @@
                     const ringAlpha = Math.min(0.45, ((s - 7) / 8) * 0.45);
                     ctx.save();
                     ctx.globalAlpha = ringAlpha;
-                    ctx.strokeStyle = LANDS[0];
+                    ctx.strokeStyle = lands[0];
                     ctx.lineWidth = Math.max(1, Math.min(1.6, s * 0.04));
                     ctx.beginPath();
                     ctx.arc(px, py, s * 0.34 + Math.max(2.5, s * 0.12), 0, 2 * Math.PI);
@@ -449,6 +492,7 @@
             const fgCtx = fg.getContext('2d');
             fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+            const { lands } = currentTheme();
             const s = (Math.min(w, h) / 2) / fullView.halfCells;
             const ox = w / 2, oy = h / 2;
             const sz = Math.max(0.95, Math.min(1.5, s * 1.15));
@@ -473,7 +517,7 @@
                             const py = oy + (pt.y - fullView.cy) * s;
                             path.rect(px - half, py - half, sz, sz);
                         }
-                        fgCtx.fillStyle = LANDS[l];
+                        fgCtx.fillStyle = lands[l];
                         fgCtx.fill(path);
                         drawn[l] = targetCount;
                     }
@@ -514,8 +558,34 @@
             }
         }
 
+        function syncTheme(redraw = false) {
+            const dark = root.dataset.theme === 'dark';
+            themeToggle.textContent = dark ? '[light mode]' : '[dark mode]';
+            themeToggle.setAttribute('aria-pressed', String(dark));
+            const { lands } = currentTheme();
+            hopButtons.forEach((btn, i) => btn.style.setProperty('--c', lands[i]));
+            if (redraw) {
+                cancelAnimations();
+                render();
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const nextDark = root.dataset.theme !== 'dark';
+            if (nextDark) root.dataset.theme = 'dark';
+            else delete root.dataset.theme;
+            try { localStorage.setItem('theme', nextDark ? 'dark' : 'light'); } catch {}
+            syncTheme(true);
+        });
+
+        addEventListener('storage', (e) => {
+            if (e.key !== 'theme') return;
+            if (e.newValue === 'dark') root.dataset.theme = 'dark';
+            else delete root.dataset.theme;
+            syncTheme(true);
+        });
+
         hopButtons.forEach((btn, i) => {
-            btn.style.setProperty('--c', LANDS[i]);
             btn.addEventListener('click', () => {
                 const atFull = activeLand === null && Math.abs(view.halfCells - fullView.halfCells) < 1;
                 if (activeLand === i) {
@@ -609,6 +679,7 @@
             }
         });
 
+        syncTheme(false);
         addEventListener('resize', () => resizeCanvas(false), { passive: true });
         resizeCanvas(true);
     </script>

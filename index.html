@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rustem Turtayev</title>
     <meta name="description" content="Rustem Turtayev — Research Scholar at MATS working on AI alignment, scalable oversight, and model organisms.">
+    <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
     <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffff'/%3E%3Cg fill='%23000000'%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='11' r='1.4'/%3E%3Ccircle cx='8' cy='11' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
     <style>
@@ -22,12 +23,38 @@
             font-style: normal;
             font-display: swap;
         }
+        :root {
+            color-scheme: light;
+            --bg: #fff;
+            --band-1: #f8f8f8;
+            --band-2: #f0f0f0;
+            --text: #444;
+            --text-strong: #111;
+            --text-contact: #555;
+            --text-muted: #666;
+            --text-subtle: #707070;
+            --link: #0000ee;
+            --focus: #111;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #121212;
+            --band-1: #181818;
+            --band-2: #1e1e1e;
+            --text: #b8b8b8;
+            --text-strong: #ebebeb;
+            --text-contact: #999;
+            --text-muted: #8f8f8f;
+            --text-subtle: #7e7e7e;
+            --link: #7aa2ff;
+            --focus: #ebebeb;
+        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
-            background: #fff;
-            color: #444;
+            background: var(--bg);
+            color: var(--text);
             font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
             font-size: 14px;
             line-height: 1.8;
@@ -47,33 +74,45 @@
         h2 { font-size: 1em; font-weight: 700; margin: 0 0 32px; }
         .left-column, .right-column > section { padding: 72px 0; }
         .right-column > section:nth-child(n+3) { padding-top: 8px; }
-        .right-column, footer { --bg: #f0f0f0; }
-        .right-column > section:first-child { --bg: #f8f8f8; }
-        .right-column, .right-column > section:first-child, footer { background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+        .right-column, footer { --section-bg: var(--band-2); }
+        .right-column > section:first-child { --section-bg: var(--band-1); }
+        .right-column, .right-column > section:first-child, footer { background: var(--section-bg); box-shadow: 0 0 0 100vmax var(--section-bg); clip-path: inset(0 -100vmax); }
         .publication-figure img { mix-blend-mode: multiply; }
-        .intro-title, h2, .publication-title, .publication > div:first-child { color: #111; }
+        :root[data-theme="dark"] .publication-figure img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+        .intro-title, h2, .publication-title, .publication > div:first-child { color: var(--text-strong); }
         p { margin: 0 0 24px; }
         .intro > :last-child, .publication > :last-child { margin-bottom: 0; }
-        a { color: #0000ee; text-decoration: underline; text-underline-offset: 3px; }
-        a:focus-visible, .portrait:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+        a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+        a:focus-visible, button:focus-visible, .portrait:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
         .links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 32px 0 0; }
         .links a { white-space: nowrap; }
-        .contact { margin: 16px 0 48px; color: #555; }
+        .contact { margin: 16px 0 0; color: var(--text-contact); }
+        .theme-control { margin: 16px 0 44px; }
+        .theme-toggle {
+            padding: 0;
+            border: 0;
+            background: none;
+            font: inherit;
+            color: var(--link);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
         .featured-publication { margin-bottom: 56px; }
         .featured-publication:last-child, .publication:last-child { margin-bottom: 0; }
         .publication-title { font-weight: 400; }
         .publication-figure { display: block; width: 100%; margin: 24px auto 0; }
         .publication-figure img { display: block; width: 100%; height: auto; }
         .publication { margin-bottom: 40px; }
-        .authors { font-size: 12px; line-height: 1.7; color: #666; margin: 8px 0 0; }
+        .authors { font-size: 12px; line-height: 1.7; color: var(--text-muted); margin: 8px 0 0; }
         .publication-title + .authors { margin-top: 4px; }
-        .authors sup { font-size: 0.8em; line-height: 0; margin-left: 1px; color: #707070; }
-        .authors span { display: block; color: #707070; }
+        .authors sup { font-size: 0.8em; line-height: 0; margin-left: 1px; color: var(--text-subtle); }
+        .authors span { display: block; color: var(--text-subtle); }
         .authors span sup { margin: 0 2px 0 0; }
         .venue { font-size: 12px; line-height: 1.7; font-weight: 400; margin: 8px 0 0; }
         .publication-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 12px; }
         .publication > p { margin: 16px 0 0; }
-        footer { padding: 32px 0 48px; font-size: 12px; color: #666; }
+        footer { padding: 32px 0 48px; font-size: 12px; color: var(--text-muted); }
         .portrait {
             position: relative;
             flex: 0 0 112px;
@@ -83,9 +122,10 @@
             border: 0;
             border-radius: 50%;
             overflow: hidden;
-            background: #fff;
+            background: var(--bg);
             cursor: pointer;
         }
+        :root[data-theme="dark"] .portrait { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
         .portrait-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
         .portrait-sketch { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 1; }
         .portrait[aria-pressed="true"] .portrait-sketch, .portrait:focus-visible .portrait-sketch { opacity: 0; }
@@ -99,7 +139,7 @@
             main { padding: 0 24px; }
             .intro-header { gap: 20px; }
             .links { gap: 12px 16px; }
-            .contact { margin-bottom: 40px; }
+            .theme-control { margin: 14px 0 36px; }
             h2 { margin-bottom: 24px; }
             .left-column, .right-column > section { padding: 48px 0; }
             .featured-publication { margin-bottom: 40px; }
@@ -130,6 +170,9 @@
                     <a href="resume.pdf">[Resume]</a>
                 </div>
                 <p class="contact">u1am (dot) n1t7 (at) gmail (dot) com</p>
+                <div class="theme-control">
+                    <button class="theme-toggle" type="button" aria-pressed="false">[dark mode]</button>
+                </div>
 
                 <p>I'm a Research Scholar at <a href="https://www.matsprogram.org">MATS</a> 9.2, working with Shi Feng. During MATS we produced a paper and presented it at NeurIPS in Sydney. Now I'm working on a confession training method, where we want to find a generalizable way to elicit confessions from models. Of course, you might expect models not to hide much in general, or us having trouble finding scenarios to test the method on. The easiest way is to use model organisms, which leads to another interest of mine: model organisms of deception and hiding (hiding their own deeds, which is much easier to elicit when you make the model believe hiding goes in line with its HHH training).</p>
 
@@ -242,6 +285,28 @@
     </main>
 
     <script>
+        const root = document.documentElement;
+        const themeToggle = document.querySelector('.theme-toggle');
+        function syncThemeButton() {
+            const dark = root.dataset.theme === 'dark';
+            themeToggle.textContent = dark ? '[light mode]' : '[dark mode]';
+            themeToggle.setAttribute('aria-pressed', String(dark));
+        }
+        themeToggle.addEventListener('click', () => {
+            const nextDark = root.dataset.theme !== 'dark';
+            if (nextDark) root.dataset.theme = 'dark';
+            else delete root.dataset.theme;
+            try { localStorage.setItem('theme', nextDark ? 'dark' : 'light'); } catch {}
+            syncThemeButton();
+        });
+        addEventListener('storage', (e) => {
+            if (e.key !== 'theme') return;
+            if (e.newValue === 'dark') root.dataset.theme = 'dark';
+            else delete root.dataset.theme;
+            syncThemeButton();
+        });
+        syncThemeButton();
+
         const portrait = document.querySelector('.portrait');
         portrait.addEventListener('click', () => {
             const showingPhoto = portrait.getAttribute('aria-pressed') !== 'true';
