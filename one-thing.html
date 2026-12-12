@@ -4,31 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>One specific thing · Rustem Turtayev</title>
-    <meta name="description" content="One thing, changing from time to time. Currently: a growing Ulam spiral.">
+    <meta name="description" content="One thing, changing from time to time. Currently: an Ulam spiral drawn as a map of prime lands.">
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffff'/%3E%3Cg fill='%23000000'%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='11' r='1.4'/%3E%3Ccircle cx='8' cy='11' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
     <style>
+        @font-face {
+            font-family: "IBM Plex Mono";
+            src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "IBM Plex Mono";
+            src: url("assets/fonts/ibm-plex-mono-700.woff2") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
         * { box-sizing: border-box; }
-        body { margin: 0; background: #fff; color: #444; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; line-height: 1.6; }
+        body {
+            margin: 0;
+            background: #fff;
+            color: #444;
+            font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+            font-size: 14px;
+            line-height: 1.7;
+        }
         main { max-width: 1056px; margin: 0 auto; padding: 32px 24px 48px; }
         header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
         a { color: #0000ee; text-decoration: underline; text-underline-offset: 3px; }
-        a:hover { text-decoration-color: currentColor; }
+        header > a { color: #0000ee; text-decoration: none; }
         a:focus-visible, button:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
-        figure { margin: 32px 0 0; }
-        .spiral { position: relative; width: min(100%, 80svh, 960px); margin: 0 auto; }
-        canvas { display: block; width: 100%; aspect-ratio: 1; }
-        figcaption { max-width: 662px; margin: 32px auto 0; }
+        figure { margin: 24px 0 0; }
+        .spiral { position: relative; width: min(100%, 78svh, 920px); margin: 0 auto; }
+        canvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas.pannable { cursor: grab; touch-action: none; }
+        canvas.panning { cursor: grabbing; }
+        figcaption { max-width: 662px; margin: 28px auto 0; }
         p { margin: 0; }
+        figcaption p + p { margin-top: 16px; }
         button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-        header > * { color: #0000ee; text-decoration: none; }
-        .dot { position: absolute; width: 24px; height: 24px; border-radius: 50%; transform: translate(-50%, -50%); }
-        .dot:hover { box-shadow: inset 0 0 0 1px #0000ee; }
-        .dot::after { content: ''; position: absolute; inset: 5px; border: 1px solid #0000ee; border-radius: 50%; }
-        @media (prefers-reduced-motion: no-preference) { .dot::after { animation: pulse 1.6s ease-out infinite; } }
-        @keyframes pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2); opacity: 0; } }
-        #card { position: absolute; inset: auto; width: min(280px, 100vw - 32px); margin: 0; padding: 12px; border: 1px solid #ddd; background: #fff; color: #444; font-size: 12px; }
-        #card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; }
-        #card p:not(:last-child) { margin-bottom: 8px; }
+        .hop {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 2px;
+            border-bottom: 1px dotted #bbb;
+            color: #222;
+            white-space: nowrap;
+            transition: opacity 180ms ease, border-color 180ms ease;
+        }
+        .hop::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 1.5px;
+            background: var(--c);
+            flex: none;
+        }
+        .hop:hover { border-bottom-style: solid; border-bottom-color: var(--c); }
+        .hop.active { border-bottom: 1.5px solid var(--c); color: #111; }
+        .hop.dimmed { opacity: 0.38; }
         @media (max-width: 480px) { main { padding: 24px 20px 32px; } }
     </style>
 </head>
@@ -36,106 +80,419 @@
     <main>
         <header>
             <a href="./" aria-label="back to my page">&lt;--</a>
-            <button id="pause" type="button" aria-label="pause" hidden>||</button>
         </header>
         <figure>
             <div class="spiral">
-                <canvas id="ulam" role="img" aria-label="A growing Ulam spiral, with grey dots marking prime numbers."></canvas>
-                <div id="card" popover></div>
+                <canvas id="ulam" role="img" aria-label="An Ulam spiral of prime numbers, with colored lands marking the primes reachable from 2 by short hops."></canvas>
             </div>
             <figcaption>
                 <p>An <a href="https://en.wikipedia.org/wiki/Ulam_spiral">Ulam spiral</a>.
                 Integers arranged in a square spiral, with a dot at every prime.</p>
+                <p>Colored dots mark the primes reachable from 2 by hopping from prime to prime, each hop at most
+                <button type="button" class="hop" aria-pressed="false">√2</button>, <button type="button" class="hop" aria-pressed="false">2</button>, <button type="button" class="hop" aria-pressed="false">√8</button>, <button type="button" class="hop" aria-pressed="false">√10</button> or <button type="button" class="hop" aria-pressed="false">4</button> cells long.
+                Each land ends at a moat of composites too wide to cross.</p>
             </figcaption>
         </figure>
     </main>
     <script>
         const canvas = document.getElementById('ulam');
         const ctx = canvas.getContext('2d');
-        const S = 5;
-        const RATE = 240;
-        const MAX_FRAME_GAP = 100;
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-        let paused = false;
-        let raf;
-        let last = null, carry = 0;
-        let canvasWidth = 0, canvasHeight = 0, canvasDpr = 0;
-        let cx = 0, cy = 0, maxOff = 0;
-        let x = 0, y = 0, dx = 1, dy = 0;
-        let seg = 1, segLeft = 1, turns = 0, n = 1;
-        let finished = false;
-        const ITEMS = [
-            { n: 41, img: 'almaty.jpeg', alt: 'Rustem in Almaty', text: 'photo taken in Almaty, 2025' },
+        const HOPS = [2, 4, 8, 10, 16];
+        const LANDS = ['#d9383a', '#e57a25', '#18908c', '#3b5bdb', '#2b8a57'];
+        const GREY = '#c4c4c4';
+        const PADS = [1.65, 1.48, 1.32, 1.2, 1.15];
+        const INTRO_WINDOWS = [
+            [0.00, 0.09],
+            [0.13, 0.27],
+            [0.31, 0.49],
+            [0.53, 0.75],
+            [0.79, 1.00],
         ];
-        const card = document.getElementById('card');
-        const dots = {};
+        const INTRO_DURATION = 1550;
+        const R = 340, W = 2 * R + 1;
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        const hopButtons = [...document.querySelectorAll('.hop')];
 
-        function isPrime(n) {
-            if (n < 2) return false;
-            if (n % 2 === 0) return n === 2;
-            for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false;
-            return true;
+        function label(x, y) {
+            const k = Math.max(Math.abs(x), Math.abs(y));
+            if (k === 0) return 1;
+            const m = y === k && x > -k ? x + 7 * k : x === k ? k - y : y === -k ? 3 * k - x : y + 5 * k;
+            return (2 * k - 1) ** 2 + m;
         }
 
-        function resetWalker() {
-            x = 0; y = 0; dx = 1; dy = 0;
-            seg = 1; segLeft = 1; turns = 0; n = 1;
+        function cell(n) {
+            const k = Math.floor((Math.floor(Math.sqrt(n - 1)) + 1) / 2);
+            const m = n - (2 * k - 1) ** 2;
+            return m <= 2 * k ? [k, k - m] : m <= 4 * k ? [3 * k - m, -k] : m <= 6 * k ? [-k, m - 5 * k] : [m - 7 * k, k];
         }
 
-        function step() {
-            if (isPrime(n)) {
-                const dot = dots[n];
-                if (dot) {
-                    dot.style.left = `${cx + x * S}px`;
-                    dot.style.top = `${cy + y * S}px`;
-                    dot.hidden = false;
+        const { allPrimes, landMembers, landBounds } = (() => {
+            const N = W * W;
+            const composite = new Uint8Array(N + 1);
+            composite[0] = composite[1] = 1;
+            for (let i = 2; i * i <= N; i++) if (!composite[i]) for (let j = i * i; j <= N; j += i) composite[j] = 1;
+
+            const level = new Int8Array(W * W).fill(-1);
+            const members = [R * W + R + 1];
+            level[members[0]] = 0;
+
+            const landMembers = HOPS.map(() => []);
+            landMembers[0].push({ x: 1, y: 0, px: null, py: null });
+
+            const landBounds = [];
+            let minx = 1, maxx = 1, miny = 0, maxy = 0;
+
+            HOPS.forEach((hop, i) => {
+                const offsets = [];
+                for (let a = -4; a <= 4; a++) {
+                    for (let b = -4; b <= 4; b++) {
+                        if ((a || b) && a * a + b * b <= hop) offsets.push([a, b]);
+                    }
                 }
-                ctx.fillStyle = dot ? '#0000ee' : '#aaa';
-                ctx.beginPath();
-                ctx.arc(cx + x * S, cy + y * S, 2, 0, 2 * Math.PI);
-                ctx.fill();
+                offsets.sort((u, v) => (u[0] * u[0] + u[1] * u[1]) - (v[0] * v[0] + v[1] * v[1]));
+                for (let j = 0; j < members.length; j++) {
+                    const x = members[j] % W - R;
+                    const y = Math.floor(members[j] / W) - R;
+                    for (const [a, b] of offsets) {
+                        const nx = x + a, ny = y + b;
+                        const d = (ny + R) * W + nx + R;
+                        if (level[d] < 0 && !composite[label(nx, ny)]) {
+                            level[d] = i;
+                            members.push(d);
+                            landMembers[i].push({ x: nx, y: ny, px: x, py: y });
+                            if (nx < minx) minx = nx;
+                            if (nx > maxx) maxx = nx;
+                            if (ny < miny) miny = ny;
+                            if (ny > maxy) maxy = ny;
+                        }
+                    }
+                }
+                landBounds.push({ minx, maxx, miny, maxy });
+            });
+
+            const allPrimes = [];
+            for (let k = 2; k <= N; k++) {
+                if (composite[k]) continue;
+                const [x, y] = cell(k);
+                allPrimes.push({ x, y, level: level[(y + R) * W + x + R] });
             }
-            x += dx; y += dy; n++;
-            if (--segLeft === 0) {
-                [dx, dy] = [dy, -dx];
-                if (++turns % 2 === 0) seg++;
-                segLeft = seg;
-            }
-            return Math.max(Math.abs(x), Math.abs(y)) * S <= maxOff;
+            return { allPrimes, landMembers, landBounds };
+        })();
+
+        function viewForLand(i) {
+            const b = landBounds[i];
+            const span = Math.max(b.maxx - b.minx, b.maxy - b.miny, 7);
+            return {
+                cx: (b.minx + b.maxx) / 2,
+                cy: (b.miny + b.maxy) / 2,
+                halfCells: (span / 2) * PADS[i],
+            };
         }
 
-        function frame(ts) {
-            if (last === null) last = ts;
-            const elapsed = Math.min(Math.max(ts - last, 0), MAX_FRAME_GAP);
-            carry += elapsed / 1000 * RATE;
-            last = ts;
-            while (carry >= 1 && !finished) {
-                finished = !step();
-                carry--;
+        const fullView = viewForLand(HOPS.length - 1);
+        const MIN_HALF = 4.5;
+        let view = { ...fullView };
+        let activeLand = null;
+        let canvasWidth = 0, canvasHeight = 0, canvasDpr = 0;
+        let animRaf = 0;
+        let introRaf = 0;
+        let dragging = false;
+        let dragStart = null;
+
+        function clampView(v) {
+            const halfCells = Math.max(MIN_HALF, Math.min(fullView.halfCells, v.halfCells));
+            const maxCenter = Math.max(0, R - halfCells);
+            return {
+                cx: Math.max(-maxCenter, Math.min(maxCenter, v.cx)),
+                cy: Math.max(-maxCenter, Math.min(maxCenter, v.cy)),
+                halfCells,
+            };
+        }
+
+        function updateCursor() {
+            const zoomed = view.halfCells < fullView.halfCells * 0.985;
+            canvas.classList.toggle('pannable', zoomed);
+            if (!zoomed) canvas.classList.remove('panning');
+        }
+
+        function updateButtons() {
+            hopButtons.forEach((btn, i) => {
+                const isActive = activeLand === i;
+                const isDimmed = activeLand !== null && i > activeLand;
+                btn.classList.toggle('active', isActive);
+                btn.classList.toggle('dimmed', isDimmed);
+                btn.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+
+        function paintEdgeFade(targetCtx, w, h) {
+            const fade = Math.round(Math.min(w, h) * 0.11);
+            if (fade <= 0) return;
+
+            let g = targetCtx.createLinearGradient(0, 0, 0, fade);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            targetCtx.fillStyle = g;
+            targetCtx.fillRect(0, 0, w, fade);
+
+            g = targetCtx.createLinearGradient(0, h, 0, h - fade);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            targetCtx.fillStyle = g;
+            targetCtx.fillRect(0, h - fade, w, fade);
+
+            g = targetCtx.createLinearGradient(0, 0, fade, 0);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            targetCtx.fillStyle = g;
+            targetCtx.fillRect(0, 0, fade, h);
+
+            g = targetCtx.createLinearGradient(w, 0, w - fade, 0);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            targetCtx.fillStyle = g;
+            targetCtx.fillRect(w - fade, 0, fade, h);
+        }
+
+        function renderGreyLayer(targetCtx, w, h, v, maxVisibleLand) {
+            const s = (Math.min(w, h) / 2) / v.halfCells;
+            const ox = w / 2, oy = h / 2;
+            const margin = v.halfCells + 6;
+            const minX = v.cx - margin, maxX = v.cx + margin;
+            const minY = v.cy - margin, maxY = v.cy + margin;
+
+            const greyPath = new Path2D();
+            if (s >= 3) {
+                const rad = s * 0.24;
+                for (let i = 0; i < allPrimes.length; i++) {
+                    const p = allPrimes[i];
+                    if (p.level >= 0 && p.level <= maxVisibleLand) continue;
+                    if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+                    const px = ox + (p.x - v.cx) * s;
+                    const py = oy + (p.y - v.cy) * s;
+                    greyPath.moveTo(px + rad, py);
+                    greyPath.arc(px, py, rad, 0, 2 * Math.PI);
+                }
+            } else {
+                const sz = Math.max(0.75, Math.min(1.05, s * 0.85));
+                const half = sz / 2;
+                for (let i = 0; i < allPrimes.length; i++) {
+                    const p = allPrimes[i];
+                    if (p.level >= 0 && p.level <= maxVisibleLand) continue;
+                    if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+                    const px = ox + (p.x - v.cx) * s;
+                    const py = oy + (p.y - v.cy) * s;
+                    greyPath.rect(px - half, py - half, sz, sz);
+                }
             }
-            if (!finished) raf = requestAnimationFrame(frame);
-            else updateButton();
+            targetCtx.fillStyle = GREY;
+            targetCtx.fill(greyPath);
+            paintEdgeFade(targetCtx, w, h);
         }
 
-        function updateButton() {
-            pauseButton.textContent = finished ? '|<' : paused ? '|>' : '||';
-            pauseButton.setAttribute('aria-label', finished ? 'restart' : paused ? 'resume' : 'pause');
+        function render() {
+            const w = canvasWidth, h = canvasHeight;
+            if (!w || !h) return;
+            ctx.clearRect(0, 0, w, h);
+
+            const maxVisible = activeLand === null ? HOPS.length - 1 : activeLand;
+            const s = (Math.min(w, h) / 2) / view.halfCells;
+            const ox = w / 2, oy = h / 2;
+            const margin = view.halfCells + 6;
+            const minX = view.cx - margin, maxX = view.cx + margin;
+            const minY = view.cy - margin, maxY = view.cy + margin;
+
+            renderGreyLayer(ctx, w, h, view, maxVisible);
+
+            if (s >= 4.2) {
+                const edgeAlpha = Math.min(0.28, ((s - 4.2) / 10) * 0.28);
+                ctx.save();
+                ctx.globalAlpha = edgeAlpha;
+                ctx.lineWidth = Math.max(1, Math.min(2.2, s * 0.08));
+                ctx.lineCap = 'round';
+                for (let l = 0; l <= maxVisible; l++) {
+                    const list = landMembers[l];
+                    const edgePath = new Path2D();
+                    for (let i = 0; i < list.length; i++) {
+                        const p = list[i];
+                        if (p.px === null) continue;
+                        if (
+                            (p.x < minX && p.px < minX) || (p.x > maxX && p.px > maxX) ||
+                            (p.y < minY && p.py < minY) || (p.y > maxY && p.py > maxY)
+                        ) continue;
+                        edgePath.moveTo(ox + (p.x - view.cx) * s, oy + (p.y - view.cy) * s);
+                        edgePath.lineTo(ox + (p.px - view.cx) * s, oy + (p.py - view.cy) * s);
+                    }
+                    ctx.strokeStyle = LANDS[l];
+                    ctx.stroke(edgePath);
+                }
+                ctx.restore();
+            }
+
+            if (s >= 3) {
+                const rad = s * 0.34;
+                for (let l = 0; l <= maxVisible; l++) {
+                    const list = landMembers[l];
+                    const path = new Path2D();
+                    for (let i = 0; i < list.length; i++) {
+                        const p = list[i];
+                        if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+                        const px = ox + (p.x - view.cx) * s;
+                        const py = oy + (p.y - view.cy) * s;
+                        path.moveTo(px + rad, py);
+                        path.arc(px, py, rad, 0, 2 * Math.PI);
+                    }
+                    ctx.fillStyle = LANDS[l];
+                    ctx.fill(path);
+                }
+            } else {
+                const sz = Math.max(0.95, Math.min(1.5, s * 1.15));
+                const half = sz / 2;
+                for (let l = 0; l <= maxVisible; l++) {
+                    const list = landMembers[l];
+                    const path = new Path2D();
+                    for (let i = 0; i < list.length; i++) {
+                        const p = list[i];
+                        if (p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+                        const px = ox + (p.x - view.cx) * s;
+                        const py = oy + (p.y - view.cy) * s;
+                        path.rect(px - half, py - half, sz, sz);
+                    }
+                    ctx.fillStyle = LANDS[l];
+                    ctx.fill(path);
+                }
+            }
+
+            if (s >= 7) {
+                const px = ox + (1 - view.cx) * s;
+                const py = oy + (0 - view.cy) * s;
+                if (px > -40 && px < w + 40 && py > -40 && py < h + 40) {
+                    const ringAlpha = Math.min(0.45, ((s - 7) / 8) * 0.45);
+                    ctx.save();
+                    ctx.globalAlpha = ringAlpha;
+                    ctx.strokeStyle = LANDS[0];
+                    ctx.lineWidth = Math.max(1, Math.min(1.6, s * 0.04));
+                    ctx.beginPath();
+                    ctx.arc(px, py, s * 0.34 + Math.max(2.5, s * 0.12), 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            updateCursor();
         }
 
-        function resume() {
-            updateButton();
-            cancelAnimationFrame(raf);
-            last = null;
-            carry = 0;
-            if (paused) return;
+        function cancelAnimations() {
+            if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+            if (introRaf) { cancelAnimationFrame(introRaf); introRaf = 0; }
+        }
+
+        function animateTo(target, duration = 560) {
+            cancelAnimations();
+            const goal = clampView(target);
             if (reducedMotion.matches) {
-                while (!finished) finished = !step();
+                view = goal;
+                render();
                 return;
             }
-            if (!finished) raf = requestAnimationFrame(frame);
+            const start = { ...view };
+            const logStart = Math.log(start.halfCells);
+            const logGoal = Math.log(goal.halfCells);
+            const t0 = performance.now();
+
+            function step(now) {
+                const u = Math.min(1, (now - t0) / duration);
+                const ease = 1 - (1 - u) ** 3;
+                const halfCells = Math.exp(logStart + (logGoal - logStart) * ease);
+                const posT = Math.abs(goal.halfCells - start.halfCells) > 1e-3
+                    ? (halfCells - start.halfCells) / (goal.halfCells - start.halfCells)
+                    : ease;
+                view = {
+                    cx: start.cx + (goal.cx - start.cx) * posT,
+                    cy: start.cy + (goal.cy - start.cy) * posT,
+                    halfCells,
+                };
+                render();
+                if (u < 1) {
+                    animRaf = requestAnimationFrame(step);
+                } else {
+                    animRaf = 0;
+                    view = goal;
+                    render();
+                }
+            }
+            animRaf = requestAnimationFrame(step);
         }
 
-        function resizeCanvas() {
+        function playIntro() {
+            cancelAnimations();
+            activeLand = null;
+            view = { ...fullView };
+            updateButtons();
+            updateCursor();
+            if (reducedMotion.matches || !canvasWidth || !canvasHeight) {
+                render();
+                return;
+            }
+
+            const w = canvasWidth, h = canvasHeight, dpr = canvasDpr;
+            const bg = document.createElement('canvas');
+            bg.width = Math.round(w * dpr);
+            bg.height = Math.round(h * dpr);
+            const bgCtx = bg.getContext('2d');
+            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            renderGreyLayer(bgCtx, w, h, fullView, -1);
+
+            const fg = document.createElement('canvas');
+            fg.width = bg.width;
+            fg.height = bg.height;
+            const fgCtx = fg.getContext('2d');
+            fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const s = (Math.min(w, h) / 2) / fullView.halfCells;
+            const ox = w / 2, oy = h / 2;
+            const sz = Math.max(0.95, Math.min(1.5, s * 1.15));
+            const half = sz / 2;
+            const drawn = HOPS.map(() => 0);
+            const t0 = performance.now();
+
+            function frame(now) {
+                const p = Math.min(1, (now - t0) / INTRO_DURATION);
+                for (let l = 0; l < HOPS.length; l++) {
+                    const [a, b] = INTRO_WINDOWS[l];
+                    if (p < a) continue;
+                    const local = Math.min(1, (p - a) / (b - a));
+                    const eased = 1 - (1 - local) ** 2;
+                    const list = landMembers[l];
+                    const targetCount = Math.ceil(list.length * eased);
+                    if (targetCount > drawn[l]) {
+                        const path = new Path2D();
+                        for (let i = drawn[l]; i < targetCount; i++) {
+                            const pt = list[i];
+                            const px = ox + (pt.x - fullView.cx) * s;
+                            const py = oy + (pt.y - fullView.cy) * s;
+                            path.rect(px - half, py - half, sz, sz);
+                        }
+                        fgCtx.fillStyle = LANDS[l];
+                        fgCtx.fill(path);
+                        drawn[l] = targetCount;
+                    }
+                }
+                ctx.clearRect(0, 0, w, h);
+                ctx.drawImage(bg, 0, 0, w, h);
+                ctx.drawImage(fg, 0, 0, w, h);
+
+                if (p < 1) {
+                    introRaf = requestAnimationFrame(frame);
+                } else {
+                    introRaf = 0;
+                    render();
+                }
+            }
+            introRaf = requestAnimationFrame(frame);
+        }
+
+        function resizeCanvas(initial = false) {
             const dpr = devicePixelRatio || 1;
             const w = Math.round(canvas.clientWidth);
             const h = Math.round(canvas.clientHeight);
@@ -148,61 +505,112 @@
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            cx = w / 2;
-            cy = h / 2;
-            maxOff = Math.min(w, h) / 2 - S;
-            redraw(n);
-        }
 
-        function redraw(targetN) {
-            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-            card.togglePopover(false);
-            for (const dot of Object.values(dots)) dot.hidden = true;
-            resetWalker();
-            while (n < targetN) step();
-            finished = Math.max(Math.abs(x), Math.abs(y)) * S > maxOff;
-            resume();
-        }
-
-        function openCard(item, dot) {
-            card.innerHTML = (item.img ? `<img src="${item.img}" alt="${item.alt}">` : '') + `<p>${item.text}</p>` + (item.href ? `<a href="${item.href}">[${item.label}]</a>` : '');
-            card.togglePopover(true);
-            const d = dot.getBoundingClientRect();
-            const px = d.left + d.width / 2, py = d.top + d.height / 2;
-            let left = px + 16;
-            if (left + card.offsetWidth > innerWidth - 16) left = px - 16 - card.offsetWidth;
-            card.style.left = `${Math.max(16, left) + scrollX}px`;
-            card.style.top = `${Math.max(16, Math.min(py - card.offsetHeight / 2, innerHeight - card.offsetHeight - 16)) + scrollY}px`;
-        }
-
-        for (const item of ITEMS) {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'dot';
-            dot.hidden = true;
-            dot.setAttribute('aria-label', `prime ${item.n}`);
-            dot.addEventListener('click', () => openCard(item, dot));
-            card.before(dot);
-            dots[item.n] = dot;
-        }
-
-        const pauseButton = document.getElementById('pause');
-        pauseButton.hidden = reducedMotion.matches;
-        pauseButton.addEventListener('click', () => {
-            if (finished) {
-                paused = false;
-                redraw(1);
+            if (initial) {
+                playIntro();
             } else {
-                paused = !paused;
-                resume();
+                cancelAnimations();
+                render();
+            }
+        }
+
+        hopButtons.forEach((btn, i) => {
+            btn.style.setProperty('--c', LANDS[i]);
+            btn.addEventListener('click', () => {
+                const atFull = activeLand === null && Math.abs(view.halfCells - fullView.halfCells) < 1;
+                if (activeLand === i) {
+                    activeLand = null;
+                    updateButtons();
+                    animateTo(fullView);
+                } else if (i === HOPS.length - 1) {
+                    activeLand = null;
+                    updateButtons();
+                    if (atFull) playIntro();
+                    else animateTo(fullView);
+                } else {
+                    activeLand = i;
+                    updateButtons();
+                    animateTo(viewForLand(i));
+                }
+            });
+        });
+
+        canvas.addEventListener('dblclick', (e) => {
+            if (activeLand !== null || view.halfCells < fullView.halfCells * 0.98) {
+                activeLand = null;
+                updateButtons();
+                animateTo(fullView);
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const s = (Math.min(canvasWidth, canvasHeight) / 2) / view.halfCells;
+            const gx = view.cx + (e.clientX - rect.left - canvasWidth / 2) / s;
+            const gy = view.cy + (e.clientY - rect.top - canvasHeight / 2) / s;
+            animateTo({ cx: gx, cy: gy, halfCells: view.halfCells / 3.2 }, 460);
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            const zoomed = view.halfCells < fullView.halfCells * 0.985;
+            if (!e.ctrlKey && !zoomed) return;
+            e.preventDefault();
+            cancelAnimations();
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left - canvasWidth / 2;
+            const my = e.clientY - rect.top - canvasHeight / 2;
+            const sBefore = (Math.min(canvasWidth, canvasHeight) / 2) / view.halfCells;
+            const gx = view.cx + mx / sBefore;
+            const gy = view.cy + my / sBefore;
+
+            const factor = Math.exp(e.deltaY * (e.ctrlKey ? 0.008 : 0.002));
+            const nextHalf = Math.max(MIN_HALF, Math.min(fullView.halfCells, view.halfCells * factor));
+            const sAfter = (Math.min(canvasWidth, canvasHeight) / 2) / nextHalf;
+            view = clampView({
+                cx: gx - mx / sAfter,
+                cy: gy - my / sAfter,
+                halfCells: nextHalf,
+            });
+            render();
+        }, { passive: false });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (view.halfCells >= fullView.halfCells * 0.985) return;
+            cancelAnimations();
+            dragging = true;
+            dragStart = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
+            canvas.setPointerCapture(e.pointerId);
+            canvas.classList.add('panning');
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!dragging || !dragStart) return;
+            const s = (Math.min(canvasWidth, canvasHeight) / 2) / view.halfCells;
+            view = clampView({
+                cx: dragStart.cx - (e.clientX - dragStart.x) / s,
+                cy: dragStart.cy - (e.clientY - dragStart.y) / s,
+                halfCells: view.halfCells,
+            });
+            render();
+        });
+
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+            dragStart = null;
+            canvas.classList.remove('panning');
+        }
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+
+        addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && (activeLand !== null || view.halfCells < fullView.halfCells * 0.985)) {
+                activeLand = null;
+                updateButtons();
+                animateTo(fullView);
             }
         });
-        reducedMotion.addEventListener('change', () => {
-            pauseButton.hidden = reducedMotion.matches;
-        });
-        addEventListener('resize', resizeCanvas, { passive: true });
-        reducedMotion.addEventListener?.('change', resume);
-        resizeCanvas();
+
+        addEventListener('resize', () => resizeCanvas(false), { passive: true });
+        resizeCanvas(true);
     </script>
 </body>
 </html>

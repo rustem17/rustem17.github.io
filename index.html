@@ -5,15 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rustem Turtayev</title>
     <meta name="description" content="Rustem Turtayev — Research Scholar at MATS working on AI alignment, scalable oversight, and model organisms.">
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffff'/%3E%3Cg fill='%23000000'%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='8' r='1.4'/%3E%3Ccircle cx='11' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='5' r='1.4'/%3E%3Ccircle cx='5' cy='11' r='1.4'/%3E%3Ccircle cx='8' cy='11' r='1.4'/%3E%3C/g%3E%3C/svg%3E">
     <style>
+        @font-face {
+            font-family: "IBM Plex Mono";
+            src: url("assets/fonts/ibm-plex-mono-400.woff2") format("woff2");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "IBM Plex Mono";
+            src: url("assets/fonts/ibm-plex-mono-700.woff2") format("woff2");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
             background: #fff;
             color: #444;
-            font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+            font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
             font-size: 14px;
             line-height: 1.8;
         }
@@ -40,7 +55,6 @@
         p { margin: 0 0 24px; }
         .intro > :last-child, .publication > :last-child { margin-bottom: 0; }
         a { color: #0000ee; text-decoration: underline; text-underline-offset: 3px; }
-        a:hover { text-decoration-color: currentColor; }
         a:focus-visible, .portrait:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
         .links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 32px 0 0; }
         .links a { white-space: nowrap; }
@@ -48,18 +62,17 @@
         .featured-publication { margin-bottom: 56px; }
         .featured-publication:last-child, .publication:last-child { margin-bottom: 0; }
         .publication-title { font-weight: 400; }
-        .publication .publication-title { font-weight: 400; }
         .publication-figure { display: block; width: 100%; margin: 24px auto 0; }
         .publication-figure img { display: block; width: 100%; height: auto; }
         .publication { margin-bottom: 40px; }
         .authors { font-size: 12px; line-height: 1.7; color: #666; margin: 8px 0 0; }
         .publication-title + .authors { margin-top: 4px; }
-        .authors sup { font-size: 0.8em; line-height: 0; margin-left: 1px; color: #999; }
-        .authors span { display: block; color: #999; }
+        .authors sup { font-size: 0.8em; line-height: 0; margin-left: 1px; color: #707070; }
+        .authors span { display: block; color: #707070; }
         .authors span sup { margin: 0 2px 0 0; }
         .venue { font-size: 12px; line-height: 1.7; font-weight: 400; margin: 8px 0 0; }
         .publication-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 12px; }
-        .publication > p { margin-top: 16px; }
+        .publication > p { margin: 16px 0 0; }
         footer { padding: 32px 0 48px; font-size: 12px; color: #666; }
         .portrait {
             position: relative;
@@ -100,7 +113,7 @@
             <div class="intro">
                 <header class="intro-header">
                     <button class="portrait" type="button" aria-label="Show photograph of Rustem" aria-pressed="false">
-                        <img class="portrait-photo" src="almaty.jpeg" alt="Rustem Turtayev in Almaty" width="960" height="1280">
+                        <img class="portrait-photo" src="almaty.jpeg" alt="Rustem Turtayev in Almaty" width="547" height="552">
                         <img class="portrait-sketch" src="assets/rough-sketch.webp" alt="" width="400" height="400" decoding="async" aria-hidden="true">
                     </button>
                     <div>
@@ -114,19 +127,15 @@
                     <a href="https://linkedin.com/in/rustem-turtayev-7b932b16a">[LinkedIn]</a>
                     <a href="https://x.com/1700x0">[X]</a>
                     <a href="https://www.lesswrong.com/users/rustem">[LessWrong]</a>
-                    <a href="/resume.pdf">[Resume]</a>
+                    <a href="resume.pdf">[Resume]</a>
                 </div>
                 <p class="contact">u1am (dot) n1t7 (at) gmail (dot) com</p>
 
-                <p>I study how to understand and oversee AI systems: what motivates their behavior, how they generalize, and when we can trust our evaluations. I'm currently a Research Scholar at <a href="https://www.matsprogram.org">MATS</a>, working with Prof. Shi Feng.</p>
+                <p>I'm a Research Scholar at <a href="https://www.matsprogram.org">MATS</a> 9.2, working with Shi Feng. During MATS we produced a paper and presented it at NeurIPS in Sydney. Now I'm working on a confession training method, where we want to find a generalizable way to elicit confessions from models. Of course, you might expect models not to hide much in general, or us having trouble finding scenarios to test the method on. The easiest way is to use model organisms, which leads to another interest of mine: model organisms of deception and hiding (hiding their own deeds, which is much easier to elicit when you make the model believe hiding goes in line with its HHH training).</p>
 
-                <p>My current work asks where existing alignment and oversight methods may fail under recursive self-improvement (RSI). I'm interested in how these methods, and the assumptions behind them, need to change as models improve themselves.</p>
+                <p>I'm also stoked about the science of generalization. I haven't published anything on it yet, but every time I ask a research question, I end up back at generalization.</p>
 
-                <p id="bio-rl">More broadly, I'm interested in how capabilities learned on tasks with crisp, verifiable objectives can transfer to more open-ended, fuzzy tasks—even if only a specific ability transfers or the improvement is small.</p>
-
-                <p id="bio-previous">Previously, at <a href="https://palisaderesearch.org">Palisade Research</a>, I evaluated LLM agents in offensive security settings and studied their misbehavior.</p>
-
-                <p id="bio-music">Outside research, every now and then, I listen to music by different composers and find myself drawn to pieces that seemed strange just a few months earlier. Variety is the spice of life, and the existing repertoire is finite, so I'm interested in whether we can generate new classical pieces with unfamiliar musical structures. Taste is subjective, but in a fugue, for example, we can examine how the subject is developed and how the voices interact, and ask how those patterns differ from existing works.</p>
+                <p>Before alignment and scalable oversight, I worked on cybersecurity evals and harnesses at <a href="https://palisaderesearch.org">Palisade Research</a>.</p>
             </div>
 
         </div>
@@ -180,7 +189,7 @@
                 </div>
                 <div class="publication">
                     <div class="publication-title">CayleyPy Growth: Efficient Growth Computations and Hundreds of New Conjectures on Cayley Graphs</div>
-                    <div class="authors">A. Chervov et al. · 2025</div>
+                    <div class="authors">A. Chervov, …, Rustem Turtayev, … · 2025</div>
                     <div class="venue">NeurIPS 2025 · Math-AI Workshop</div>
                     <div class="publication-links">
                         <a href="https://arxiv.org/abs/2509.19162">[arXiv]</a>
@@ -188,7 +197,7 @@
                 </div>
                 <div class="publication">
                     <div class="publication-title">CayleyPy RL: Pathfinding and Reinforcement Learning on Cayley Graphs</div>
-                    <div class="authors">A. Chervov et al. · 2025</div>
+                    <div class="authors">A. Chervov, …, Rustem Turtayev, … · 2025</div>
                     <div class="venue">Advances in Theoretical and Mathematical Physics, 30(1), 211–269 (2026)</div>
                     <div class="publication-links">
                         <a href="https://arxiv.org/abs/2502.18663">[arXiv]</a>
@@ -199,24 +208,27 @@
             <section aria-labelledby="research-grants">
                 <h2 id="research-grants">Research grants</h2>
                 <div class="publication">
-                    <div><a href="https://www.aisi.gov.uk/blog/evals-bounty">UK AISI · Bounty Programme</a></div>
+                    <div class="publication-title">UK AISI · Bounty Programme</div>
                     <div class="authors">March 2025</div>
                     <p>A grant to develop agent scaffolding to increase the performance of frontier LLMs on cybersecurity benchmarks.</p>
+                    <div class="publication-links">
+                        <a href="https://www.aisi.gov.uk/blog/evals-bounty">[blog]</a>
+                    </div>
                 </div>
             </section>
 
             <section aria-labelledby="talks">
                 <h2 id="talks">Talks</h2>
                 <div class="publication">
-                    <div>Building Comparative Motivation Profiles at Google DeepMind</div>
-                    <div class="authors">June 2026</div>
+                    <div class="publication-title">Building Comparative Motivation Profiles</div>
+                    <div class="authors">Google DeepMind · June 2026</div>
                     <div class="publication-links">
                         <a href="https://docs.google.com/presentation/d/1qTMRi5J3RNZu5grSI4Qcpis-KFT3_OT4wkn2Il33if8/edit?usp=sharing">[slides]</a>
                     </div>
                 </div>
                 <div class="publication">
-                    <div>Sycophancy Towards Researchers Drives Performative Misalignment at the MATS 9.0 Symposium</div>
-                    <div class="authors">March 2026</div>
+                    <div class="publication-title">Sycophancy Towards Researchers Drives Performative Misalignment</div>
+                    <div class="authors">MATS 9.0 Symposium · March 2026</div>
                     <div class="publication-links">
                         <a href="https://docs.google.com/presentation/d/19yC-NOMdDw1FunHvScEOtZZTXYNgJ42b2gmoLMwge2k/edit?usp=sharing">[slides]</a>
                     </div>
