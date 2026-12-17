@@ -35,6 +35,7 @@
             --text-subtle: #707070;
             --link: #0000ee;
             --focus: #111;
+            --note-border: #d8d8d8;
         }
         :root[data-theme="dark"] {
             color-scheme: dark;
@@ -48,6 +49,7 @@
             --text-subtle: #7e7e7e;
             --link: #7aa2ff;
             --focus: #ebebeb;
+            --note-border: #333;
         }
         * { box-sizing: border-box; }
         body {
@@ -98,6 +100,39 @@
             text-underline-offset: 3px;
             cursor: pointer;
         }
+        .note-toggle {
+            padding: 0;
+            border: 0;
+            background: none;
+            font: inherit;
+            color: var(--link);
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
+        .note-toggle:hover, .note-toggle[aria-expanded="true"] { text-decoration-style: solid; }
+        .inline-note {
+            margin: -8px 0 24px;
+            padding: 4px 0 4px 18px;
+            border-left: 2px solid var(--note-border);
+            font-size: 13px;
+            line-height: 1.75;
+            color: var(--text-contact);
+        }
+        .inline-note[hidden] { display: none; }
+        .inline-note p { margin: 0 0 16px; }
+        .inline-note p:last-of-type { margin-bottom: 12px; }
+        .note-close {
+            padding: 0;
+            border: 0;
+            background: none;
+            font: inherit;
+            font-size: 12px;
+            color: var(--link);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
         .featured-publication { margin-bottom: 56px; }
         .featured-publication:last-child, .publication:last-child { margin-bottom: 0; }
         .publication-title { font-weight: 400; }
@@ -138,6 +173,7 @@
             .intro-header { gap: 20px; }
             .links { gap: 12px 16px; }
             .theme-control { margin: 14px 0 36px; }
+            .inline-note { padding-left: 14px; }
             h2 { margin-bottom: 24px; }
             .left-column, .right-column > section { padding: 48px 0; }
             .featured-publication { margin-bottom: 40px; }
@@ -174,7 +210,14 @@
 
                 <p>I'm a Research Scholar at <a href="https://www.matsprogram.org">MATS</a> 9.2, working with Shi Feng. During MATS we produced a paper and presented it at NeurIPS in Sydney. Now I'm working on a confession training method, where we want to find a generalizable way to elicit confessions from models. Of course, you might expect models not to hide much in general, or us having trouble finding scenarios to test the method on. The easiest way is to use model organisms, which leads to another interest of mine: model organisms of deception and hiding (hiding their own deeds, which is much easier to elicit when you make the model believe hiding goes in line with its HHH training).</p>
 
-                <p>I'm also stoked about the science of generalization. I haven't published anything on it yet, but every time I ask a research question, I end up back at generalization.</p>
+                <p>I'm also stoked about the science of <button class="note-toggle" type="button" aria-expanded="false" aria-controls="generalization-note">generalization</button>. I haven't published anything on it yet, but every time I ask a research question, I end up back at generalization.</p>
+
+                <div class="inline-note" id="generalization-note" hidden>
+                    <p>Here, generalization would be the case when a model gets trained on some data. Sometimes data sticks to the model due to existing priors; sometimes it might stumble upon rich, sophisticated priors, and the priors might be wide, and the data that stuck will generalize to a wider set of domains. But sometimes data will not stick to the model, due to poor priors or priors that maybe require some bridge between the new data and the priors, which makes it complicated for the model to generalize it to different domains and different conversation formats.</p>
+                    <p>For example, a model might be trained on misaligned data and get misaligned easily, because it has a salient feature for that due to, possibly, safety post-training, which the model needs to use to consider prompts and refuse or accept them.</p>
+                    <p>Another example is tool calls and their priors. We might be able to interpret the data and think that it should have an impact on a given eval set, but it does not, because it seems to be only decorative, where the model thinks about it but does not act upon it. Tool calls must have a connection to some data, but for some data that we want, the model might not have enough priors, so it would require more work on building this association in the model.</p>
+                    <button class="note-close" type="button">[close]</button>
+                </div>
 
                 <p>Before alignment and scalable oversight, I worked on cybersecurity evals and harnesses at <a href="https://palisaderesearch.org">Palisade Research</a>.</p>
             </div>
@@ -310,6 +353,25 @@
             const showingPhoto = portrait.getAttribute('aria-pressed') !== 'true';
             portrait.setAttribute('aria-pressed', String(showingPhoto));
             portrait.setAttribute('aria-label', showingPhoto ? 'Show sketch of Rustem' : 'Show photograph of Rustem');
+        });
+
+        const noteToggle = document.querySelector('.note-toggle');
+        const noteBox = document.getElementById('generalization-note');
+        const noteClose = noteBox.querySelector('.note-close');
+        function setNoteOpen(open) {
+            noteBox.hidden = !open;
+            noteToggle.setAttribute('aria-expanded', String(open));
+        }
+        noteToggle.addEventListener('click', () => setNoteOpen(noteBox.hidden));
+        noteClose.addEventListener('click', () => {
+            setNoteOpen(false);
+            noteToggle.focus();
+        });
+        addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !noteBox.hidden) {
+                setNoteOpen(false);
+                noteToggle.focus();
+            }
         });
     </script>
 </body>
